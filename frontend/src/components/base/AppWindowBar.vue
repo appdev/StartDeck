@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import AppWindowControls from "@/components/base/AppWindowControls.vue";
+import AppIconButton from "@/components/base/AppIconButton.vue";
+import { X } from "@lucide/vue";
 
 const props = withDefaults(
   defineProps<{
@@ -12,6 +14,7 @@ const props = withDefaults(
     showTrafficLights?: boolean;
     showClose?: boolean;
     closeLabel?: string;
+    closeStyle?: "dots" | "plain";
   }>(),
   {
     title: "",
@@ -22,6 +25,7 @@ const props = withDefaults(
     showTrafficLights: false,
     showClose: true,
     closeLabel: "关闭",
+    closeStyle: "dots",
   },
 );
 
@@ -72,8 +76,15 @@ const showTrailingClose = computed(
 
     <div class="sd-window-bar-edge is-trailing">
       <slot name="actions" />
+      <AppIconButton
+        v-if="showTrailingClose && closeStyle === 'plain'"
+        :label="closeLabel"
+        @click="emit('close')"
+      >
+        <X :size="18" aria-hidden="true" />
+      </AppIconButton>
       <AppWindowControls
-        v-if="showTrailingClose"
+        v-else-if="showTrailingClose"
         :close-label="closeLabel"
         @close="emit('close')"
       />

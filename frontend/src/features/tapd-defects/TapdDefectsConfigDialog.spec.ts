@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { flushPromises, mount } from "@vue/test-utils";
+import { config, flushPromises, mount } from "@vue/test-utils";
 import { createTestingPinia } from "@pinia/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TapdDefectsConfigDialog from "./TapdDefectsConfigDialog.vue";
@@ -19,6 +19,7 @@ vi.mock("./tapdDefectApi", () => ({
 }));
 
 const mockedResolveTapdWorkspace = vi.mocked(resolveTapdWorkspace);
+const originalStubs = config.global.stubs;
 
 const authenticatedState = {
   auth: {
@@ -38,11 +39,13 @@ const saveCredential = (widgetId: string) =>
 
 describe("TapdDefectsConfigDialog", () => {
   beforeEach(() => {
+    config.global.stubs = { ...originalStubs, teleport: true };
     mockedResolveTapdWorkspace.mockReset();
     localStorage.setItem("start-deck-username", "ying");
   });
 
   afterEach(() => {
+    config.global.stubs = originalStubs;
     vi.unstubAllGlobals();
     localStorage.clear();
   });
@@ -62,7 +65,12 @@ describe("TapdDefectsConfigDialog", () => {
     });
     const wrapper = mount(TapdDefectsConfigDialog, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn, initialState: authenticatedState })],
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+            initialState: authenticatedState,
+          }),
+        ],
       },
       props: {
         data,
@@ -110,7 +118,12 @@ describe("TapdDefectsConfigDialog", () => {
     });
     const wrapper = mount(TapdDefectsConfigDialog, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn, initialState: authenticatedState })],
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+            initialState: authenticatedState,
+          }),
+        ],
       },
       props: {
         data,
@@ -171,7 +184,12 @@ describe("TapdDefectsConfigDialog", () => {
     });
     const wrapper = mount(TapdDefectsConfigDialog, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn, initialState: authenticatedState })],
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+            initialState: authenticatedState,
+          }),
+        ],
       },
       props: {
         data,
@@ -212,13 +230,20 @@ describe("TapdDefectsConfigDialog", () => {
     expect(nextData?.lastSummary?.errorCode).toBeUndefined();
     expect(nextData?.lastSummary?.items).toEqual([]);
     expect(nextData?.lastSummary?.visibleTotal).toBe(0);
-    expect(localStorage.getItem(tapdBrowserCredentialKey("ying", "tapd-1"))).toBeNull();
+    expect(
+      localStorage.getItem(tapdBrowserCredentialKey("ying", "tapd-1")),
+    ).toBeNull();
   });
 
   it("hides stale project names when no connector credential is saved", async () => {
     const wrapper = mount(TapdDefectsConfigDialog, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn, initialState: authenticatedState })],
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+            initialState: authenticatedState,
+          }),
+        ],
       },
       props: {
         data: normalizeTapdDefectWidgetData({
@@ -267,7 +292,12 @@ describe("TapdDefectsConfigDialog", () => {
   it("shows a connector credential hint when the project id is already filled", async () => {
     const wrapper = mount(TapdDefectsConfigDialog, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn, initialState: authenticatedState })],
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+            initialState: authenticatedState,
+          }),
+        ],
       },
       props: {
         data: normalizeTapdDefectWidgetData({
@@ -298,7 +328,12 @@ describe("TapdDefectsConfigDialog", () => {
     });
     const wrapper = mount(TapdDefectsConfigDialog, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn, initialState: authenticatedState })],
+        plugins: [
+          createTestingPinia({
+            createSpy: vi.fn,
+            initialState: authenticatedState,
+          }),
+        ],
       },
       props: {
         data: normalizeTapdDefectWidgetData({}),

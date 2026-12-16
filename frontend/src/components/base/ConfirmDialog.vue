@@ -17,6 +17,8 @@ const props = withDefaults(
     tone?: "default" | "danger";
     zIndex?: number | string;
     blocking?: boolean;
+    appearance?: "default" | "baseline";
+    busy?: boolean;
   }>(),
   {
     confirmLabel: "确认",
@@ -24,6 +26,8 @@ const props = withDefaults(
     tone: "default",
     zIndex: 80,
     blocking: true,
+    appearance: "default",
+    busy: false,
   },
 );
 
@@ -41,11 +45,13 @@ const dialogRole = computed(() =>
 );
 
 const close = () => {
+  if (props.busy) return;
   emit("cancel");
   emit("update:show", false);
 };
 
 const confirm = () => {
+  if (props.busy) return;
   emit("confirm");
   emit("update:show", false);
 };
@@ -56,6 +62,8 @@ const confirm = () => {
     :show="show"
     :z-index="zIndex"
     :title="title"
+    :appearance="appearance"
+    size="compact"
     :show-close="!isBlocking"
     :blocking="isBlocking"
     :close-on-overlay="!isBlocking"
@@ -76,11 +84,17 @@ const confirm = () => {
     </p>
 
     <template #footer>
-      <AppButton variant="secondary" data-modal-cancel @click="close">
+      <AppButton
+        variant="secondary"
+        :disabled="busy"
+        data-modal-cancel
+        @click="close"
+      >
         {{ cancelLabel }}
       </AppButton>
       <AppButton
         :variant="tone === 'danger' ? 'danger' : 'primary'"
+        :busy="busy"
         @click="confirm"
       >
         {{ confirmLabel }}

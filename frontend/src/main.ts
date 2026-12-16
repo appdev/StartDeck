@@ -1,6 +1,7 @@
 import "./assets/main.css";
 import "gridstack/dist/gridstack.min.css";
 import "./assets/grid-layout.css";
+import "./assets/design-system.css";
 import { createApp } from "vue";
 import { createPinia } from "pinia";
 import App from "./App.vue";

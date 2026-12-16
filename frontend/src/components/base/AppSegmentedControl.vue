@@ -31,6 +31,7 @@ const select = (value: string | number, disabled?: boolean) => {
       class="sd-segment-button"
       :class="{ 'is-active': modelValue === option.value }"
       :disabled="option.disabled"
+      :aria-pressed="modelValue === option.value"
       @click="select(option.value, option.disabled)"
     >
       <slot

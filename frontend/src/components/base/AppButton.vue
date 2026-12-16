@@ -7,6 +7,7 @@ const props = withDefaults(
     size?: "sm" | "md" | "lg";
     block?: boolean;
     busy?: boolean;
+    disabled?: boolean;
     type?: "button" | "submit" | "reset";
   }>(),
   {
@@ -14,6 +15,7 @@ const props = withDefaults(
     size: "md",
     block: false,
     busy: false,
+    disabled: false,
     type: "button",
   },
 );
@@ -27,9 +29,9 @@ const variantClassMap = {
 } as const;
 
 const sizeClassMap = {
-  sm: "min-h-9 px-3 text-xs",
+  sm: "sd-btn-sm min-h-9 px-3 text-xs",
   md: "",
-  lg: "min-h-11 px-5 text-sm",
+  lg: "sd-btn-lg min-h-11 px-5 text-sm",
 } as const;
 
 const buttonClass = computed(() => [
@@ -44,7 +46,7 @@ const buttonClass = computed(() => [
   <button
     v-bind="$attrs"
     :type="type"
-    :disabled="busy || Boolean($attrs.disabled)"
+    :disabled="busy || disabled"
     :aria-busy="busy ? 'true' : undefined"
     :class="buttonClass"
   >

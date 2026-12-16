@@ -25,6 +25,8 @@ const props = withDefaults(
     role?: "dialog" | "alertdialog";
     blocking?: boolean;
     scheme?: "auto" | "light" | "dark";
+    appearance?: "default" | "baseline";
+    size?: "compact" | "medium" | "workspace";
     showClose?: boolean;
     showTrafficLights?: boolean;
     overlayClass?: string;
@@ -54,6 +56,8 @@ const props = withDefaults(
     role: undefined,
     blocking: false,
     scheme: "auto",
+    appearance: "default",
+    size: "medium",
     showClose: true,
     showTrafficLights: false,
     overlayClass: "sd-overlay",
@@ -100,8 +104,23 @@ const resolvedLabelledby = computed(
 const resolvedDescribedby = computed(
   () => props.ariaDescribedby || (props.subtitle ? subtitleId : undefined),
 );
-const surfaceAttrs = computed(() =>
-  props.scheme === "auto" ? {} : { "data-sd-scheme": props.scheme },
+const surfaceAttrs = computed(() => ({
+  ...(props.scheme === "auto" ? {} : { "data-sd-scheme": props.scheme }),
+  ...(props.appearance === "baseline" ? { "data-sd-design": "baseline" } : {}),
+}));
+const resolvedPanelClass = computed(() =>
+  props.appearance === "baseline"
+    ? [
+        "sd-baseline-panel",
+        `sd-baseline-panel--${props.size}`,
+        props.panelClass === "max-w-2xl" ? "" : props.panelClass,
+      ].join(" ")
+    : props.panelClass,
+);
+const resolvedOverlayClass = computed(() =>
+  props.appearance === "baseline"
+    ? `${props.overlayClass} sd-baseline-overlay`
+    : props.overlayClass,
 );
 
 const close = (reason?: CloseReason) => {
@@ -125,8 +144,8 @@ const close = (reason?: CloseReason) => {
     :aria-describedby="resolvedDescribedby"
     :teleport-to="teleportTo"
     :teleport-disabled="teleportDisabled"
-    :overlay-class="overlayClass"
-    :panel-class="panelClass"
+    :overlay-class="resolvedOverlayClass"
+    :panel-class="resolvedPanelClass"
     :panel-style="panelStyle"
     :variant="variant"
     :appear="appear"
@@ -146,6 +165,7 @@ const close = (reason?: CloseReason) => {
         :header-class="headerClass"
         :show-traffic-lights="showTrafficLights"
         :show-close="resolvedShowClose"
+        :close-style="appearance === 'baseline' ? 'plain' : 'dots'"
         @close="close('programmatic')"
       >
         <template #leading>
